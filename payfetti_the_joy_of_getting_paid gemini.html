@@ -1,0 +1,3359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payfetti — The joy of getting paid.</title>
+  <meta name="description" content="One simple place to clock in with a 4-digit PIN, see who's working today, build schedules, and send approved hours straight to QuickBooks. Payroll and instant pay are coming next.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & TOKENS
+       ========================================================================== */
+    :root {
+      --navy: #0E1B3D;
+      --navy-footer: #091330;
+      --navy-surface: #152652;
+      --paper: #F7F8FC;
+      --tint: #EAEEF9;
+      --white: #FFFFFF;
+      --soft-yellow: #FFF1C2;
+      --coral: #FF5A4E;
+      --yellow: #FFC93C;
+      --teal: #2DD4BF;
+      --text-light: #3C4866;
+      --text-dark: #C9D1E8;
+      --border-light: #D9E0F2;
+      --border-dark: #253666;
+      --font-display: 'Bricolage Grotesque', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --container-max: 1200px;
+      --gutter: 24px;
+      --section-pad: 104px;
+      --radius-phone: 36px;
+      --radius-card: 20px;
+      --radius-pill: 9999px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-body);
+      color: var(--text-light);
+      background-color: var(--white);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      overflow-x: hidden;
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 4.25rem);
+      color: var(--white);
+    }
+
+    h2 {
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      line-height: 1.15;
+    }
+
+    h3 {
+      font-size: clamp(1.25rem, 2vw, 1.5rem);
+      line-height: 1.25;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: var(--font-body);
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--yellow);
+      outline-offset: 3px;
+    }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      background: var(--yellow);
+      color: var(--navy);
+      padding: 12px 20px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      z-index: 1000;
+    }
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    /* Layout Helpers */
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding-left: var(--gutter);
+      padding-right: var(--gutter);
+      position: relative;
+      z-index: 2;
+    }
+
+    .section {
+      padding-top: var(--section-pad);
+      padding-bottom: var(--section-pad);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section--navy {
+      background-color: var(--navy);
+      color: var(--text-dark);
+    }
+    .section--navy h2,
+    .section--navy h3 {
+      color: var(--white);
+    }
+
+    .section--paper {
+      background-color: var(--paper);
+      color: var(--text-light);
+    }
+    .section--paper h2,
+    .section--paper h3 {
+      color: var(--navy);
+    }
+
+    .section--white {
+      background-color: var(--white);
+      color: var(--text-light);
+    }
+    .section--white h2,
+    .section--white h3 {
+      color: var(--navy);
+    }
+
+    .section--tint {
+      background-color: var(--tint);
+      color: var(--text-light);
+    }
+    .section--tint h2,
+    .section--tint h3 {
+      color: var(--navy);
+    }
+
+    .section--yellow {
+      background-color: var(--soft-yellow);
+      color: var(--text-light);
+    }
+    .section--yellow h2,
+    .section--yellow h3 {
+      color: var(--navy);
+    }
+
+    .section--footer {
+      background-color: var(--navy-footer);
+      color: var(--text-dark);
+      padding-top: 56px;
+      padding-bottom: 56px;
+    }
+
+    /* Eyebrows */
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      color: var(--teal);
+    }
+    .eyebrow--navy {
+      color: var(--navy);
+    }
+    .eyebrow-pill {
+      display: inline-block;
+      background-color: var(--navy);
+      color: var(--white);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 20px;
+    }
+
+    /* Buttons (min-height 44px touch targets) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      line-height: 1;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      text-align: center;
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn--yellow {
+      background-color: var(--yellow);
+      color: var(--navy);
+    }
+    .btn--yellow:hover {
+      background-color: #ffda6b;
+    }
+
+    .btn--coral {
+      background-color: var(--coral);
+      color: var(--navy); /* Never white text on coral */
+    }
+    .btn--coral:hover {
+      background-color: #ff7167;
+    }
+
+    .btn--outline-dark {
+      background-color: transparent;
+      color: var(--white);
+      border: 2px solid var(--border-dark);
+    }
+    .btn--outline-dark:hover {
+      border-color: var(--white);
+    }
+
+    .btn--outline-light {
+      background-color: transparent;
+      color: var(--navy);
+      border: 2px solid var(--navy);
+    }
+    .btn--outline-light:hover {
+      background-color: var(--tint);
+    }
+
+    .btn--sm {
+      padding: 10px 18px;
+      font-size: 0.875rem;
+    }
+
+    .btn--lg-touch {
+      min-height: 50px;
+      font-size: 1rem;
+    }
+
+    .btn--full {
+      width: 100%;
+    }
+
+    /* Wordmark */
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--white);
+      letter-spacing: -0.02em;
+    }
+    .wordmark--navy {
+      color: var(--navy);
+    }
+    .wordmark__dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .wordmark__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot--coral { background-color: var(--coral); }
+    .dot--yellow { background-color: var(--yellow); }
+    .dot--teal { background-color: var(--teal); }
+
+    /* Decorative Confetti (hidden on phones <= 640px) */
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .confetti-piece {
+      position: absolute;
+      display: block;
+    }
+    .confetti-rect {
+      width: 14px;
+      height: 6px;
+      border-radius: 2px;
+    }
+    .confetti-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Sample Caption */
+    .sample-caption {
+      font-size: 0.8125rem;
+      text-align: center;
+      margin-top: 16px;
+      opacity: 0.85;
+    }
+    .section--navy .sample-caption {
+      color: var(--text-dark);
+    }
+    .section--white .sample-caption,
+    .section--tint .sample-caption {
+      color: var(--text-light);
+    }
+
+    /* ==========================================================================
+       1 & 2. NAVIGATION & HERO
+       ========================================================================== */
+    .hero-section {
+      padding-top: 24px;
+      padding-bottom: var(--section-pad);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding-bottom: 56px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav__link {
+      color: var(--text-dark);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav__link:hover {
+      color: var(--white);
+    }
+
+    .nav__actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav__toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid var(--border-dark);
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+    }
+    .nav__toggle-bars {
+      width: 20px;
+      height: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .nav__toggle-bars span {
+      display: block;
+      height: 2px;
+      width: 100%;
+      background-color: var(--white);
+      border-radius: 2px;
+    }
+
+    .mobile-menu {
+      display: none;
+      background-color: var(--navy-surface);
+      border: 1px solid var(--border-dark);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+    .mobile-menu.is-open {
+      display: block;
+    }
+    .mobile-menu__links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .mobile-menu__links a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--white);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-dark);
+    }
+    .mobile-menu__actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .hero__subtext {
+      font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+      color: var(--text-dark);
+      margin-top: 24px;
+      max-width: 560px;
+    }
+
+    .hero__buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 32px;
+    }
+
+    .hero__note {
+      font-size: 0.9375rem;
+      color: var(--text-dark);
+      margin-top: 20px;
+    }
+
+    /* Hero Phone Mockup */
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 320px;
+      border-radius: var(--radius-phone);
+      padding: 28px 24px;
+      position: relative;
+    }
+    .phone--light {
+      background-color: var(--white);
+      color: var(--navy);
+      border: 8px solid #1C2D5E;
+    }
+    .phone--dark {
+      background-color: var(--navy);
+      color: var(--white);
+      border: 8px solid #D9E0F2;
+    }
+
+    .phone__notch {
+      width: 64px;
+      height: 6px;
+      border-radius: 99px;
+      background-color: currentColor;
+      opacity: 0.25;
+      margin: 0 auto 20px;
+    }
+
+    .hero-phone__badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--tint);
+      color: var(--navy);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 16px;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      background-color: var(--teal);
+    }
+    .hero-phone__time {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.05;
+      margin-top: 12px;
+    }
+    .hero-phone__meta {
+      color: var(--text-light);
+      font-size: 0.9375rem;
+      margin-top: 6px;
+    }
+    .hero-phone__divider {
+      border: 0;
+      border-top: 1px solid var(--border-light);
+      margin: 22px 0;
+    }
+    .hero-phone__week {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9375rem;
+      color: var(--text-light);
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+    .hero-phone__week strong {
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       3. HOW IT WORKS
+       ========================================================================== */
+    .section-header {
+      max-width: 680px;
+      margin-bottom: 56px;
+    }
+    .section-header--center {
+      margin-left: auto;
+      margin-right: auto;
+      text-align: center;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .step-card {
+      background-color: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-card);
+      padding: 32px;
+    }
+    .step-card__num {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 20px;
+    }
+    .step-card p {
+      margin-top: 12px;
+      color: var(--text-light);
+    }
+
+    /* ==========================================================================
+       4. THE TIME CLOCK
+       ========================================================================== */
+    .phones-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .clock-phone {
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 410px;
+      text-align: center;
+    }
+    .clock-phone__label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+      margin-bottom: 12px;
+    }
+    .clock-phone__greeting {
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .clock-in-circle {
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      background-color: var(--yellow);
+      color: var(--navy);
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 24px auto;
+      border: 6px solid var(--soft-yellow);
+    }
+    .clock-phone__timer {
+      font-family: var(--font-display);
+      font-size: 2.75rem;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      margin: 16px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .clock-phone__status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--navy);
+      background-color: var(--tint);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      margin: 0 auto;
+    }
+    .clock-phone__actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 56px;
+    }
+    .note-card {
+      background-color: var(--navy-surface);
+      border-radius: 16px;
+      padding: 24px;
+      border-top: 4px solid var(--coral);
+    }
+    .note-card--yellow { border-top-color: var(--yellow); }
+    .note-card--teal { border-top-color: var(--teal); }
+    .note-card p {
+      margin-top: 8px;
+      font-size: 0.9375rem;
+      color: var(--text-dark);
+    }
+
+    /* Confetti burst */
+    .burst-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .burst-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: confetti-pop 750ms ease-out forwards;
+    }
+    .burst-piece--dot {
+      border-radius: 50%;
+    }
+    @keyframes confetti-pop {
+      0% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4);
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .burst-piece {
+        display: none;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    /* ==========================================================================
+       5. FOR EMPLOYEES
+       ========================================================================== */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 1.0625rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+    .feature-list__dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 7px;
+    }
+
+    .shift-item {
+      background-color: var(--navy-surface);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+    }
+    .shift-item strong {
+      display: block;
+      color: var(--white);
+      font-size: 0.9375rem;
+    }
+    .shift-item span {
+      color: var(--text-dark);
+      font-size: 0.8125rem;
+    }
+    .open-shift-card {
+      background-color: #1F346B;
+      border: 1px dashed var(--teal);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+      margin-bottom: 12px;
+    }
+    .open-shift-card__tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .open-shift-card__title {
+      font-weight: 700;
+      color: var(--white);
+      margin: 4px 0 12px;
+      font-size: 0.9375rem;
+    }
+
+    /* ==========================================================================
+       6. FOR EMPLOYERS
+       ========================================================================== */
+    .dashboard-card {
+      background-color: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 24px;
+      padding: 28px;
+      margin-top: 40px;
+    }
+    .dashboard-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .dashboard-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+    }
+    .chip--published {
+      background-color: #DCFCE7;
+      color: #14532D;
+    }
+    .chip--live {
+      background-color: var(--tint);
+      color: var(--navy);
+    }
+
+    .schedule-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+    }
+    .schedule-table {
+      width: 100%;
+      min-width: 720px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .schedule-table th,
+    .schedule-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: middle;
+    }
+    .schedule-table th {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .schedule-table td:first-child {
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+      width: 120px;
+    }
+    .shift-pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+    .shift--coral { background-color: #FFE4E1; }
+    .shift--yellow { background-color: var(--soft-yellow); }
+    .shift--teal { background-color: #CCFBF1; }
+    .shift--off {
+      color: #8492B4;
+      font-size: 0.8125rem;
+    }
+
+    .employer-bullets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      list-style: none;
+      margin-top: 36px;
+    }
+    .employer-bullets li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      color: var(--navy);
+      background-color: var(--white);
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+    }
+
+    /* ==========================================================================
+       7. COMPARISON TABLE
+       ========================================================================== */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 20px;
+      border: 1px solid var(--border-light);
+      background-color: var(--white);
+    }
+    .compare-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    .compare-table th,
+    .compare-table td {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 1rem;
+    }
+    .compare-table thead th {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--navy);
+      background-color: var(--white);
+    }
+    .compare-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .compare-table td:first-child {
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .compare-table .col-payfetti {
+      background-color: var(--soft-yellow);
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       8. WHO IT'S FOR
+       ========================================================================== */
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .audience-card {
+      background-color: var(--paper);
+      border-radius: 16px;
+      padding: 28px 24px;
+      border-top: 5px solid var(--coral);
+    }
+    .audience-card--yellow { border-top-color: var(--yellow); }
+    .audience-card--teal { border-top-color: var(--teal); }
+    .audience-card--navy { border-top-color: var(--navy); }
+    .audience-card p {
+      margin-top: 10px;
+      font-size: 0.9375rem;
+      color: var(--text-light);
+    }
+
+    /* ==========================================================================
+       9. COMING NEXT
+       ========================================================================== */
+    .coming-next-card {
+      max-width: 780px;
+    }
+    .coming-next-card p {
+      font-size: 1.125rem;
+      margin-top: 20px;
+      color: var(--navy);
+      max-width: 640px;
+    }
+    .coming-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 36px;
+    }
+    .coming-list li {
+      background-color: var(--white);
+      color: var(--navy);
+      font-weight: 600;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid #EBD794;
+    }
+
+    /* ==========================================================================
+       10. PRICING
+       ========================================================================== */
+    .pricing-card {
+      background-color: var(--navy);
+      color: var(--white);
+      border-radius: 28px;
+      padding: 48px 40px;
+      max-width: 560px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .pricing-card__price {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 3.75rem);
+      font-weight: 700;
+      color: var(--yellow);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .pricing-card__per {
+      color: var(--text-dark);
+      font-size: 1.0625rem;
+      margin-bottom: 32px;
+    }
+    .pricing-list {
+      list-style: none;
+      text-align: left;
+      max-width: 320px;
+      margin: 0 auto 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pricing-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.0625rem;
+      color: var(--white);
+    }
+
+    /* ==========================================================================
+       11. WAITLIST
+       ========================================================================== */
+    .waitlist-box {
+      max-width: 640px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .waitlist-form {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+    }
+    .waitlist-form label {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .waitlist-form__row {
+      display: flex;
+      gap: 12px;
+    }
+    .waitlist-form input[type="email"] {
+      flex: 1;
+      min-height: 52px;
+      padding: 12px 20px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-dark);
+      background-color: var(--navy-surface);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 1rem;
+    }
+    .waitlist-form input[type="email"]::placeholder {
+      color: #8EA0C9;
+    }
+    .waitlist-message {
+      margin-top: 12px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--teal);
+      text-align: center;
+      min-height: 24px;
+    }
+
+    /* ==========================================================================
+       12. FOOTER
+       ========================================================================== */
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .footer-tagline {
+      color: var(--text-dark);
+      font-size: 0.9375rem;
+      margin-top: 6px;
+    }
+    .footer-copy {
+      color: var(--text-dark);
+      font-size: 0.875rem;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE PORTALS (EMPLOYEE & EMPLOYER)
+       ========================================================================== */
+    .portal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background-color: var(--paper);
+      overflow-y: auto;
+      display: none;
+      color: var(--navy);
+    }
+    .portal-overlay.is-open {
+      display: block;
+    }
+    .portal-overlay--navy {
+      background-color: var(--navy);
+      color: var(--white);
+    }
+    .portal-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-light);
+      background-color: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .portal-overlay--navy .portal-topbar {
+      background-color: var(--navy-footer);
+      border-bottom-color: var(--border-dark);
+    }
+    .portal-topbar__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .portal-body {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+    .portal-grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .portal-card {
+      background-color: var(--white);
+      color: var(--navy);
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+      padding: 24px;
+    }
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .roster-card {
+      background-color: var(--white);
+      border: 2px solid var(--border-light);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .roster-card:hover {
+      border-color: var(--yellow);
+    }
+    .roster-card.is-selected {
+      border-color: var(--teal);
+      background-color: #F0FDFA;
+    }
+    .roster-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+    .roster-card__name {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 1rem;
+    }
+    .roster-card__role {
+      font-size: 0.8125rem;
+      color: var(--text-light);
+    }
+    .roster-card__shift {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-top: 8px;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+    .status-chip--in {
+      background-color: #CCFBF1;
+      color: #0F4C45;
+    }
+    .status-chip--break {
+      background-color: var(--soft-yellow);
+      color: var(--navy);
+    }
+    .status-chip--off {
+      background-color: var(--tint);
+      color: var(--text-light);
+    }
+
+    /* PIN Numpad */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--navy);
+      background-color: transparent;
+      transition: background-color 0.12s ease;
+    }
+    .pin-dot.is-filled {
+      background-color: var(--navy);
+    }
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+    .numpad__btn {
+      min-height: 54px;
+      border-radius: 14px;
+      background-color: var(--tint);
+      color: var(--navy);
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+      border: 2px solid transparent;
+    }
+    .numpad__btn:hover {
+      background-color: var(--soft-yellow);
+    }
+    .numpad__btn--action {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      background-color: var(--paper);
+      border-color: var(--border-light);
+    }
+    .pin-error {
+      color: #B42318;
+      font-size: 0.875rem;
+      font-weight: 600;
+      min-height: 22px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .demo-pins-note {
+      margin-top: 16px;
+      font-size: 0.8125rem;
+      color: var(--text-dark);
+      background-color: var(--navy-surface);
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-dark);
+    }
+
+    /* Portal Tabs & Inputs */
+    .portal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .portal-tab {
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      background-color: var(--white);
+      color: var(--navy);
+      border: 2px solid var(--border-light);
+    }
+    .portal-tab.is-active {
+      background-color: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+    .portal-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--navy);
+      color: var(--white);
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      z-index: 950;
+      border: 2px solid var(--teal);
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .portal-toast.is-visible {
+      display: block;
+    }
+    .sched-cell-btn {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      text-align: center;
+    }
+    .sched-cell-btn:hover {
+      border-color: var(--navy);
+    }
+    .emp-form-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .portal-input {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-light);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--navy);
+      width: 100%;
+      background-color: var(--white);
+    }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background-color: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .stat-card__label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-card__val {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 4px;
+    }
+    .list-row-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      background-color: var(--white);
+    }
+
+    /* Upgraded Radial Progress Ring & Warm Messages */
+    .shift-banner {
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      text-align: left;
+      border-left: 5px solid var(--teal);
+      background-color: var(--tint);
+      color: var(--navy);
+    }
+    .shift-banner--in {
+      background-color: #E6FBF8;
+      border-left-color: var(--teal);
+    }
+    .shift-banner--break {
+      background-color: var(--soft-yellow);
+      border-left-color: var(--yellow);
+    }
+    .shift-banner--out {
+      background-color: #FFEBE9;
+      border-left-color: var(--coral);
+    }
+
+    .shift-ring-wrap {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      margin: 18px auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shift-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .shift-ring-track {
+      fill: none;
+      stroke: var(--tint);
+      stroke-width: 12;
+    }
+    .shift-ring-progress {
+      fill: none;
+      stroke: var(--teal);
+      stroke-width: 12;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease, stroke 0.25s ease;
+    }
+    .shift-ring-progress--break {
+      stroke: var(--yellow);
+    }
+    .shift-ring-progress--off {
+      stroke: #B8C4E0;
+    }
+    .shift-ring-center {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 0 18px;
+    }
+    .shift-ring-timer {
+      font-family: var(--font-display);
+      font-size: 2.15rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .shift-ring-sub {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-top: 6px;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      background-color: var(--teal);
+    }
+    .pulse-dot--in {
+      background-color: var(--teal);
+      animation: soft-pulse 2s infinite;
+    }
+    .pulse-dot--break {
+      background-color: var(--yellow);
+      animation: soft-pulse 2s infinite;
+    }
+    .pulse-dot--off {
+      background-color: transparent;
+      border: 2px solid var(--navy);
+    }
+    @keyframes soft-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot--in,
+      .pulse-dot--break {
+        animation: none;
+      }
+    }
+
+    .kiosk-action-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 300px;
+      margin: 18px auto 0;
+    }
+    .kiosk-clockin-round {
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      background-color: var(--yellow);
+      color: var(--navy);
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px auto 0;
+      border: 8px solid var(--soft-yellow);
+    }
+    .kiosk-clockin-round:hover {
+      background-color: #ffda6b;
+    }
+
+    .clockout-panel {
+      background-color: var(--paper);
+      border: 2px solid var(--border-light);
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 18px;
+      text-align: left;
+    }
+    .clockout-panel h3 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+    .note-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .note-chip {
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background-color: var(--white);
+      color: var(--navy);
+      border: 2px solid var(--border-light);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .note-chip:hover {
+      border-color: var(--yellow);
+    }
+    .note-chip.is-active {
+      background-color: var(--soft-yellow);
+      border-color: var(--yellow);
+    }
+    .portal-textarea {
+      width: 100%;
+      min-height: 78px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border-light);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--navy);
+      resize: vertical;
+      background-color: var(--white);
+    }
+    .note-pill-display {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background-color: var(--soft-yellow);
+      color: var(--navy);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .nav__links,
+      .nav__actions {
+        display: none;
+      }
+      .nav__toggle {
+        display: inline-flex;
+      }
+      .hero-grid,
+      .split-grid,
+      .portal-grid-2 {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+      .phones-row {
+        grid-template-columns: 1fr;
+        max-width: 380px;
+        margin: 0 auto;
+      }
+      .notes-grid,
+      .audience-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .employer-bullets {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --section-pad: 68px;
+        --gutter: 20px;
+      }
+      .confetti-layer {
+        display: none;
+      }
+      .steps-grid,
+      .notes-grid,
+      .audience-grid,
+      .employer-bullets,
+      .coming-list,
+      .roster-grid,
+      .stat-row,
+      .emp-form-row {
+        grid-template-columns: 1fr;
+      }
+      .waitlist-form__row {
+        flex-direction: column;
+      }
+      .pricing-card {
+        padding: 36px 24px;
+      }
+      .dashboard-card {
+        padding: 20px;
+      }
+      .hero__buttons {
+        flex-direction: column;
+      }
+      .hero__buttons .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ========================================================================
+       1 & 2. HERO (with Navigation inside) — navy #0E1B3D, confetti
+       ======================================================================== -->
+  <header class="section section--navy hero-section">
+    <div class="confetti-layer" aria-hidden="true">
+      <span class="confetti-piece confetti-rect dot--coral" style="top: 12%; left: 6%; transform: rotate(24deg);"></span>
+      <span class="confetti-piece confetti-dot dot--yellow" style="top: 22%; left: 14%;"></span>
+      <span class="confetti-piece confetti-rect dot--teal" style="top: 16%; right: 10%; transform: rotate(-18deg);"></span>
+      <span class="confetti-piece confetti-dot dot--coral" style="top: 42%; right: 5%;"></span>
+      <span class="confetti-piece confetti-rect dot--yellow" style="bottom: 18%; left: 9%; transform: rotate(-32deg);"></span>
+      <span class="confetti-piece confetti-dot dot--teal" style="bottom: 24%; left: 45%;"></span>
+      <span class="confetti-piece confetti-rect dot--coral" style="bottom: 12%; right: 16%; transform: rotate(40deg);"></span>
+    </div>
+
+    <div class="container">
+      <!-- Navigation -->
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#" class="wordmark" aria-label="Payfetti home">
+          Payfetti
+          <span class="wordmark__dots" aria-hidden="true">
+            <span class="wordmark__dot dot--coral"></span>
+            <span class="wordmark__dot dot--yellow"></span>
+            <span class="wordmark__dot dot--teal"></span>
+          </span>
+        </a>
+
+        <ul class="nav__links">
+          <li><a href="#how-it-works" class="nav__link">How it works</a></li>
+          <li><a href="#comparison" class="nav__link">Why Payfetti</a></li>
+          <li><a href="#pricing" class="nav__link">Pricing</a></li>
+        </ul>
+
+        <div class="nav__actions">
+          <button type="button" class="btn btn--outline-dark btn--sm js-open-employee">Employee login</button>
+          <button type="button" class="btn btn--outline-dark btn--sm js-open-employer">Employer login</button>
+          <a href="#waitlist" class="btn btn--yellow btn--sm">Join the waitlist</a>
+        </div>
+
+        <button type="button" class="nav__toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+          <span class="nav__toggle-bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </nav>
+
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="mobile-menu" role="region" aria-label="Mobile navigation">
+        <ul class="mobile-menu__links">
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#comparison">Why Payfetti</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+        <div class="mobile-menu__actions">
+          <button type="button" class="btn btn--outline-dark btn--full js-open-employee">Employee login</button>
+          <button type="button" class="btn btn--outline-dark btn--full js-open-employer">Employer login</button>
+          <a href="#waitlist" class="btn btn--yellow btn--full">Join the waitlist</a>
+        </div>
+      </div>
+
+      <!-- Hero Content -->
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Time clock, schedules and timesheets</span>
+          <h1>The joy of getting paid.</h1>
+          <p class="hero__subtext">
+            One simple place to clock in with a 4-digit PIN, see who's working today, build schedules, and send approved hours straight to QuickBooks. Payroll and instant pay are coming next.
+          </p>
+          <div class="hero__buttons">
+            <button type="button" class="btn btn--yellow js-open-employee">Try Employee Login</button>
+            <button type="button" class="btn btn--outline-dark js-open-employer">Try Employer Login</button>
+            <a href="#waitlist" class="btn btn--outline-dark">Join the waitlist</a>
+          </div>
+          <p class="hero__note">Built for restaurants, retail, salons and other hourly teams.</p>
+        </div>
+
+        <!-- Hero Phone Mockup -->
+        <div class="phone-wrap">
+          <div class="phone phone--light" role="img" aria-label="Sample phone screen showing a completed shift: Clocked out, Tuesday 9:00 am to 5:12 pm, 8h 12m added to your timesheet, and Hours this week 31h 40m.">
+            <div class="phone__notch" aria-hidden="true"></div>
+            <div class="hero-phone__badge">
+              <span class="status-dot" aria-hidden="true"></span>
+              Clocked out
+            </div>
+            <p class="hero-phone__meta">Tuesday 9:00 am to 5:12 pm</p>
+            <div class="hero-phone__time">8h 12m</div>
+            <p class="hero-phone__meta">added to your timesheet</p>
+            <hr class="hero-phone__divider">
+            <a href="#for-employees" class="btn btn--yellow btn--full">See my schedule</a>
+            <div class="hero-phone__week">
+              <span>Hours this week</span>
+              <strong>31h 40m</strong>
+            </div>
+          </div>
+          <p class="sample-caption">Sample screen with example numbers</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ======================================================================
+         3. HOW IT WORKS — paper #F7F8FC
+         ====================================================================== -->
+    <section id="how-it-works" class="section section--paper">
+      <div class="container">
+        <div class="section-header">
+          <h2>Clock in. Approve. Send to QuickBooks.</h2>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-card__num dot--coral" aria-hidden="true">1</div>
+            <h3>Clock in and out</h3>
+            <p>Your team records shifts and breaks in one tap from their phone or a shared tablet using a 4-digit PIN.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-card__num dot--yellow" aria-hidden="true">2</div>
+            <h3>Approve timesheets</h3>
+            <p>Review daily totals, catch missed punches, and sign off on everyone's hours before payday arrives.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-card__num dot--teal" aria-hidden="true">3</div>
+            <h3>Send to QuickBooks</h3>
+            <p>Move approved hours straight into QuickBooks with no spreadsheets to download or retype.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. THE TIME CLOCK — navy #0E1B3D, confetti
+         ====================================================================== -->
+    <section id="time-clock" class="section section--navy">
+      <div class="confetti-layer" aria-hidden="true">
+        <span class="confetti-piece confetti-rect dot--yellow" style="top: 10%; left: 5%; transform: rotate(15deg);"></span>
+        <span class="confetti-piece confetti-dot dot--coral" style="top: 18%; right: 8%;"></span>
+        <span class="confetti-piece confetti-rect dot--teal" style="bottom: 14%; left: 12%; transform: rotate(-22deg);"></span>
+        <span class="confetti-piece confetti-dot dot--yellow" style="bottom: 20%; right: 6%;"></span>
+      </div>
+
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">The time clock</span>
+          <h2>Punching in should feel good, and stay exact.</h2>
+        </div>
+
+        <div class="phones-row">
+          <!-- Phone (a): Ready -->
+          <div class="phone phone--light clock-phone">
+            <div>
+              <div class="phone__notch" aria-hidden="true"></div>
+              <div class="clock-phone__label">Ready</div>
+              <div class="clock-phone__greeting">Good morning, Maya</div>
+            </div>
+            <button type="button" class="clock-in-circle js-open-employee" aria-label="Try Clock in in the Employee Kiosk">
+              Clock in
+            </button>
+            <p class="hero-phone__meta">Scheduled 9:00 am to 5:00 pm, Main Street</p>
+          </div>
+
+          <!-- Phone (b): On shift -->
+          <div class="phone phone--light clock-phone">
+            <div>
+              <div class="phone__notch" aria-hidden="true"></div>
+              <div class="clock-phone__label">On shift</div>
+              <div class="clock-phone__status">
+                <span class="status-dot" aria-hidden="true"></span>
+                Active shift
+              </div>
+              <div class="clock-phone__timer">3:42:10</div>
+              <p class="hero-phone__meta">Since 9:00 am</p>
+            </div>
+            <div class="clock-phone__actions">
+              <button type="button" class="btn btn--outline-light btn--full js-open-employee">Start break</button>
+              <button type="button" class="btn btn--coral btn--full" id="clock-out-btn">Clock out</button>
+            </div>
+          </div>
+
+          <!-- Phone (c): On break -->
+          <div class="phone phone--light clock-phone">
+            <div>
+              <div class="phone__notch" aria-hidden="true"></div>
+              <div class="clock-phone__label">On break</div>
+              <div class="clock-phone__timer">0:12:45</div>
+              <p class="hero-phone__meta">30 minute unpaid break</p>
+            </div>
+            <div class="clock-phone__actions">
+              <button type="button" class="btn btn--yellow btn--full js-open-employee">End break</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="sample-caption">Sample screens with example times</p>
+
+        <div class="notes-grid">
+          <article class="note-card">
+            <h3>Exact to the minute</h3>
+            <p>Every punch timestamped, edits logged with a reason.</p>
+          </article>
+          <article class="note-card note-card--yellow">
+            <h3>Right place right time</h3>
+            <p>Optional location check, early and late nudges.</p>
+          </article>
+          <article class="note-card note-card--teal">
+            <h3>Breaks done right</h3>
+            <p>Paid and unpaid, reminders from your rules.</p>
+          </article>
+          <article class="note-card">
+            <h3>Shared tablet mode</h3>
+            <p>Pick your name, enter a PIN.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         5. FOR EMPLOYEES — white #FFFFFF
+         ====================================================================== -->
+    <section id="for-employees" class="section section--white">
+      <div class="container">
+        <div class="split-grid">
+          <div>
+            <h2>Clock in, check your week, done.</h2>
+            <ul class="feature-list">
+              <li>
+                <span class="feature-list__dot dot--coral" aria-hidden="true"></span>
+                <span>One-tap clock</span>
+              </li>
+              <li>
+                <span class="feature-list__dot dot--yellow" aria-hidden="true"></span>
+                <span>Schedule with change alerts</span>
+              </li>
+              <li>
+                <span class="feature-list__dot dot--teal" aria-hidden="true"></span>
+                <span>Claim open shifts and swap</span>
+              </li>
+              <li>
+                <span class="feature-list__dot dot--coral" aria-hidden="true"></span>
+                <span>Check hours</span>
+              </li>
+              <li>
+                <span class="feature-list__dot dot--yellow" aria-hidden="true"></span>
+                <span>Request a fix for a missed punch</span>
+              </li>
+            </ul>
+            <div style="margin-top: 28px;">
+              <button type="button" class="btn btn--yellow js-open-employee">Open Employee Kiosk Demo</button>
+            </div>
+          </div>
+
+          <div class="phone-wrap">
+            <div class="phone phone--dark" aria-label="Sample employee phone screen titled Your week">
+              <div class="phone__notch" aria-hidden="true"></div>
+              <h3 style="margin-bottom: 16px; color: #FFFFFF;">Your week</h3>
+
+              <div class="shift-item">
+                <div>
+                  <strong>Tuesday</strong>
+                  <span>Main Street</span>
+                </div>
+                <strong>9:00 am – 5:00 pm</strong>
+              </div>
+
+              <div class="shift-item">
+                <div>
+                  <strong>Thursday</strong>
+                  <span>Main Street</span>
+                </div>
+                <strong>10:00 am – 6:00 pm</strong>
+              </div>
+
+              <div class="shift-item">
+                <div>
+                  <strong>Saturday</strong>
+                  <span>Main Street</span>
+                </div>
+                <strong>4:00 pm – 11:00 pm</strong>
+              </div>
+
+              <div class="open-shift-card">
+                <div class="open-shift-card__tag">Open shift</div>
+                <div class="open-shift-card__title">Friday, 9:00 am – 5:00 pm</div>
+                <button type="button" class="btn btn--yellow btn--full btn--sm js-open-employee">Claim</button>
+              </div>
+
+              <button type="button" class="btn btn--outline-dark btn--full btn--sm js-open-employee">Request a swap</button>
+            </div>
+            <p class="sample-caption">Sample screen with example data</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. FOR EMPLOYERS — tint #EAEEF9
+         ====================================================================== -->
+    <section id="for-employers" class="section section--tint">
+      <div class="container">
+        <div class="section-header" style="margin-bottom: 0;">
+          <h2>Run the whole shift from one screen.</h2>
+        </div>
+
+        <div class="dashboard-card">
+          <div class="dashboard-header">
+            <div class="dashboard-title-group">
+              <h3>Main Street, this week</h3>
+              <span class="chip chip--published">Published</span>
+              <span class="chip chip--live">
+                <span class="status-dot" aria-hidden="true"></span>
+                3 on shift now
+              </span>
+            </div>
+            <button type="button" class="btn btn--yellow btn--sm js-open-employer">Approve week</button>
+          </div>
+
+          <div class="schedule-scroll" role="region" aria-label="Scrollable weekly schedule">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th scope="col">Team member</th>
+                  <th scope="col">Mon</th>
+                  <th scope="col">Tue</th>
+                  <th scope="col">Wed</th>
+                  <th scope="col">Thu</th>
+                  <th scope="col">Fri</th>
+                  <th scope="col">Sat</th>
+                  <th scope="col">Sun</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Maya R.</td>
+                  <td><span class="shift-pill shift--coral">9 to 5</span></td>
+                  <td><span class="shift-pill shift--coral">9 to 5</span></td>
+                  <td><span class="shift--off">—</span></td>
+                  <td><span class="shift-pill shift--yellow">10 to 6</span></td>
+                  <td><span class="shift-pill shift--coral">9 to 5</span></td>
+                  <td><span class="shift-pill shift--teal">4 to 11</span></td>
+                  <td><span class="shift--off">—</span></td>
+                </tr>
+                <tr>
+                  <td>Devon K.</td>
+                  <td><span class="shift--off">—</span></td>
+                  <td><span class="shift-pill shift--teal">4 to 11</span></td>
+                  <td><span class="shift-pill shift--teal">4 to 11</span></td>
+                  <td><span class="shift-pill shift--teal">4 to 11</span></td>
+                  <td><span class="shift--off">—</span></td>
+                  <td><span class="shift-pill shift--coral">9 to 5</span></td>
+                  <td><span class="shift-pill shift--yellow">10 to 6</span></td>
+                </tr>
+                <tr>
+                  <td>Priya S.</td>
+                  <td><span class="shift-pill shift--yellow">10 to 6</span></td>
+                  <td><span class="shift-pill shift--yellow">10 to 6</span></td>
+                  <td><span class="shift-pill shift--coral">9 to 5</span></td>
+                  <td><span class="shift--off">—</span></td>
+                  <td><span class="shift-pill shift--yellow">10 to 6</span></td>
+                  <td><span class="shift-pill shift--yellow">10 to 6</span></td>
+                  <td><span class="shift--off">—</span></td>
+                </tr>
+                <tr>
+                  <td>Luis M.</td>
+                  <td><span class="shift-pill shift--teal">4 to 11</span></td>
+                  <td><span class="shift--off">—</span></td>
+                  <td><span class="shift-pill shift--yellow">10 to 6</span></td>
+                  <td><span class="shift-pill shift--coral">9 to 5</span></td>
+                  <td><span class="shift-pill shift--teal">4 to 11</span></td>
+                  <td><span class="shift--off">—</span></td>
+                  <td><span class="shift-pill shift--coral">9 to 5</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="sample-caption">Sample screen with example data</p>
+        </div>
+
+        <ul class="employer-bullets">
+          <li><span class="feature-list__dot dot--coral" style="margin-top:0;" aria-hidden="true"></span>Drag-and-drop schedule</li>
+          <li><span class="feature-list__dot dot--yellow" style="margin-top:0;" aria-hidden="true"></span>See who is clocked in</li>
+          <li><span class="feature-list__dot dot--teal" style="margin-top:0;" aria-hidden="true"></span>Spot overtime early</li>
+          <li><span class="feature-list__dot dot--coral" style="margin-top:0;" aria-hidden="true"></span>Approve timesheets in one tap</li>
+          <li><span class="feature-list__dot dot--yellow" style="margin-top:0;" aria-hidden="true"></span>Send hours to QuickBooks</li>
+          <li><span class="feature-list__dot dot--teal" style="margin-top:0;" aria-hidden="true"></span>Manager and owner roles</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         7. COMPARISON TABLE — paper #F7F8FC
+         ====================================================================== -->
+    <section id="comparison" class="section section--paper">
+      <div class="container">
+        <div class="section-header">
+          <h2>One place for your team's hours.</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">What you need</th>
+                <th scope="col">Separate apps</th>
+                <th scope="col" class="col-payfetti">Payfetti</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Time clock</td>
+                <td>Different login and device setup</td>
+                <td class="col-payfetti">Included on mobile and tablet</td>
+              </tr>
+              <tr>
+                <td>Schedules</td>
+                <td>Disconnected from actual punches</td>
+                <td class="col-payfetti">Built in, synced with shifts</td>
+              </tr>
+              <tr>
+                <td>Timesheets</td>
+                <td>Manual spreadsheets and chasing edits</td>
+                <td class="col-payfetti">One-tap approval with edit logs</td>
+              </tr>
+              <tr>
+                <td>QuickBooks</td>
+                <td>CSV exports and retyping</td>
+                <td class="col-payfetti">Direct connection included</td>
+              </tr>
+              <tr>
+                <td>Pricing</td>
+                <td>Multiple monthly bills and add-ons</td>
+                <td class="col-payfetti">One public price per employee</td>
+              </tr>
+              <tr>
+                <td>Payroll and instant pay</td>
+                <td>Yet another tool to reconcile</td>
+                <td class="col-payfetti">Coming next, on the same hours</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         8. WHO IT'S FOR — white #FFFFFF
+         ====================================================================== -->
+    <section id="who-its-for" class="section section--white">
+      <div class="container">
+        <div class="section-header">
+          <h2>Made for teams that clock in.</h2>
+        </div>
+
+        <div class="audience-grid">
+          <article class="audience-card">
+            <h3>Restaurants</h3>
+            <p>Keep kitchen and front-of-house shifts covered, breaks tracked, and closeouts simple.</p>
+          </article>
+
+          <article class="audience-card audience-card--yellow">
+            <h3>Retail shops</h3>
+            <p>Schedule floor coverage across open hours and review timesheets without late-night math.</p>
+          </article>
+
+          <article class="audience-card audience-card--teal">
+            <h3>Salons and barbershops</h3>
+            <p>Give stylists clear weekly schedules and an easy way to clock in between appointments.</p>
+          </article>
+
+          <article class="audience-card audience-card--navy">
+            <h3>Trades and crews</h3>
+            <p>Track job hours cleanly from the field or the shop so every crew member's time is exact.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         9. COMING NEXT — soft yellow #FFF1C2
+         ====================================================================== -->
+    <section id="coming-next" class="section section--yellow">
+      <div class="container">
+        <div class="coming-next-card">
+          <span class="eyebrow-pill">Coming next</span>
+          <h2>Payroll and instant pay.</h2>
+          <p>
+            Today, Payfetti handles your time clock, scheduling, timesheet approvals, and QuickBooks connection. Payroll and instant pay are coming next — they are not available yet, and they will run directly on the same approved hours.
+          </p>
+          <ul class="coming-list">
+            <li>Payroll from approved hours</li>
+            <li>Cash out earned pay after a shift</li>
+            <li>Direct deposit and other payment methods</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         10. PRICING — tint #EAEEF9
+         ====================================================================== -->
+    <section id="pricing" class="section section--tint">
+      <div class="container">
+        <div class="section-header section-header--center">
+          <h2>One price. Posted on the page.</h2>
+        </div>
+
+        <div class="pricing-card">
+          <div class="pricing-card__price">$[YOUR PRICE]</div>
+          <div class="pricing-card__per">per employee per month</div>
+
+          <ul class="pricing-list">
+            <li><span class="feature-list__dot dot--coral" style="margin-top:0;" aria-hidden="true"></span>Time clock</li>
+            <li><span class="feature-list__dot dot--yellow" style="margin-top:0;" aria-hidden="true"></span>Schedules and timesheets</li>
+            <li><span class="feature-list__dot dot--teal" style="margin-top:0;" aria-hidden="true"></span>QuickBooks connection</li>
+            <li><span class="feature-list__dot dot--yellow" style="margin-top:0;" aria-hidden="true"></span>Support from a real person</li>
+          </ul>
+
+          <a href="#waitlist" class="btn btn--yellow btn--full">Join the waitlist</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         11. WAITLIST — navy #0E1B3D, confetti
+         ====================================================================== -->
+    <section id="waitlist" class="section section--navy">
+      <div class="confetti-layer" aria-hidden="true">
+        <span class="confetti-piece confetti-rect dot--coral" style="top: 18%; left: 10%; transform: rotate(-20deg);"></span>
+        <span class="confetti-piece confetti-dot dot--yellow" style="top: 28%; right: 14%;"></span>
+        <span class="confetti-piece confetti-rect dot--teal" style="bottom: 22%; left: 16%; transform: rotate(28deg);"></span>
+        <span class="confetti-piece confetti-dot dot--coral" style="bottom: 16%; right: 10%;"></span>
+      </div>
+
+      <div class="container">
+        <div class="waitlist-box">
+          <h2>Be one of the first teams on Payfetti.</h2>
+
+          <form id="waitlist-form" class="waitlist-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+            <label for="waitlist-email">Email address</label>
+            <div class="waitlist-form__row">
+              <input
+                id="waitlist-email"
+                name="email"
+                type="email"
+                required
+                placeholder="you@yourbusiness.com"
+                autocomplete="email"
+              >
+              <button type="submit" class="btn btn--yellow">Join the waitlist</button>
+            </div>
+            <p id="waitlist-message" class="waitlist-message" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       12. FOOTER — dark navy #091330
+       ======================================================================== -->
+  <footer class="section--footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <a href="#" class="wordmark" aria-label="Payfetti home">
+            Payfetti
+            <span class="wordmark__dots" aria-hidden="true">
+              <span class="wordmark__dot dot--coral"></span>
+              <span class="wordmark__dot dot--yellow"></span>
+              <span class="wordmark__dot dot--teal"></span>
+            </span>
+          </a>
+          <p class="footer-tagline">The joy of getting paid.</p>
+        </div>
+        <p class="footer-copy">&copy; 2026 Payfetti</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Confetti burst overlay & Toast -->
+  <div id="burst-container" class="burst-container" aria-hidden="true"></div>
+  <div id="portal-toast" class="portal-toast" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       EMPLOYEE LOGIN & 4-DIGIT PIN KIOSK PORTAL
+       ======================================================================== -->
+  <div id="employee-portal" class="portal-overlay portal-overlay--navy" role="dialog" aria-modal="true" aria-label="Employee login and time clock kiosk">
+    <div class="portal-topbar">
+      <button type="button" class="wordmark js-close-portals" aria-label="Back to Payfetti website">
+        Payfetti
+        <span class="wordmark__dots" aria-hidden="true">
+          <span class="wordmark__dot dot--coral"></span>
+          <span class="wordmark__dot dot--yellow"></span>
+          <span class="wordmark__dot dot--teal"></span>
+        </span>
+      </button>
+      <div class="portal-topbar__actions">
+        <button type="button" class="btn btn--outline-dark btn--sm js-switch-to-employer">Switch to Employer</button>
+        <button type="button" class="btn btn--yellow btn--sm js-close-portals">Back to website</button>
+      </div>
+    </div>
+
+    <div class="portal-body">
+      <!-- Roster + 4-Digit PIN Login -->
+      <div id="emp-kiosk-login-view" class="portal-grid-2">
+        <div>
+          <span class="eyebrow">Employee Kiosk</span>
+          <h2 style="color: #FFFFFF;">Who's working today</h2>
+          <p style="margin-top: 8px; color: var(--text-dark);">Tap your name to clock in, take a break, or check your schedule.</p>
+          <div id="emp-roster-grid" class="roster-grid"></div>
+          <div class="demo-pins-note">
+            <strong>Demo PINs:</strong> Maya R. (1234) &bull; Devon K. (2345) &bull; Priya S. (3456) &bull; Luis M. (4567)
+          </div>
+        </div>
+
+        <div class="portal-card">
+          <h3 id="pin-selected-name" style="text-align: center;">Select a team member</h3>
+          <p id="pin-selected-sub" style="text-align: center; color: var(--text-light); font-size: 0.9375rem; margin-top: 4px;">Enter your 4-digit PIN</p>
+          <div class="pin-dots" aria-label="Entered PIN digits">
+            <span class="pin-dot" data-dot="0"></span>
+            <span class="pin-dot" data-dot="1"></span>
+            <span class="pin-dot" data-dot="2"></span>
+            <span class="pin-dot" data-dot="3"></span>
+          </div>
+          <div class="numpad" aria-label="PIN numpad">
+            <button type="button" class="numpad__btn" data-key="1">1</button>
+            <button type="button" class="numpad__btn" data-key="2">2</button>
+            <button type="button" class="numpad__btn" data-key="3">3</button>
+            <button type="button" class="numpad__btn" data-key="4">4</button>
+            <button type="button" class="numpad__btn" data-key="5">5</button>
+            <button type="button" class="numpad__btn" data-key="6">6</button>
+            <button type="button" class="numpad__btn" data-key="7">7</button>
+            <button type="button" class="numpad__btn" data-key="8">8</button>
+            <button type="button" class="numpad__btn" data-key="9">9</button>
+            <button type="button" class="numpad__btn numpad__btn--action" data-action="clear">Clear</button>
+            <button type="button" class="numpad__btn" data-key="0">0</button>
+            <button type="button" class="numpad__btn numpad__btn--action" data-action="back">Back</button>
+          </div>
+          <p id="pin-error" class="pin-error" role="alert"></p>
+        </div>
+      </div>
+
+      <!-- Unlocked Active Employee Time Clock View -->
+      <div id="emp-active-view" style="display: none;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px;">
+          <div>
+            <span class="eyebrow" id="emp-greeting-role">Team member</span>
+            <h2 id="emp-greeting" style="color: #FFFFFF;">Hey Maya, let's get it!</h2>
+          </div>
+          <button type="button" class="btn btn--outline-dark" id="emp-lock-btn">Lock / Switch Employee</button>
+        </div>
+
+        <div class="portal-grid-2">
+          <div class="portal-card" style="text-align: center;">
+            <div id="emp-action-banner" class="shift-banner" style="display: none;" role="status" aria-live="polite"></div>
+
+            <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
+              <span id="emp-live-badge" class="status-chip status-chip--off" style="font-size: 0.875rem; padding: 6px 14px;">
+                <span id="emp-pulse-dot" class="pulse-dot pulse-dot--off" aria-hidden="true"></span>
+                <span id="emp-live-badge-text">Off Shift</span>
+              </span>
+              <span id="emp-break-chip" class="status-chip status-chip--break" style="display: none; font-size: 0.8125rem;"></span>
+            </div>
+
+            <!-- Flat SVG Radial Progress Ring -->
+            <div class="shift-ring-wrap" aria-label="Shift progress">
+              <svg class="shift-ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+                <circle class="shift-ring-track" cx="110" cy="110" r="96"></circle>
+                <circle id="emp-ring-progress" class="shift-ring-progress shift-ring-progress--off" cx="110" cy="110" r="96" stroke-dasharray="603.19" stroke-dashoffset="603.19"></circle>
+              </svg>
+              <div class="shift-ring-center">
+                <div id="emp-live-timer" class="shift-ring-timer">00:00:00</div>
+                <div id="emp-ring-sub" class="shift-ring-sub">0h 00m of 8h 00m</div>
+              </div>
+            </div>
+
+            <p id="emp-live-sub" class="hero-phone__meta" style="margin-top: 4px;">Scheduled 9:00am–5:00pm &bull; Main Street</p>
+
+            <!-- Primary Touch Controls -->
+            <div id="emp-main-controls" class="kiosk-action-row">
+              <button type="button" id="emp-clock-in-btn" class="kiosk-clockin-round">Clock in</button>
+              <button type="button" id="emp-break-toggle-btn" class="btn btn--outline-light btn--full btn--lg-touch" style="display: none;">Start break</button>
+              <button type="button" id="emp-clock-out-open-btn" class="btn btn--coral btn--full btn--lg-touch" style="display: none;">Clock out</button>
+            </div>
+
+            <!-- Clock-Out Note Step -->
+            <div id="emp-clockout-step" class="clockout-panel" style="display: none;">
+              <h3>Wrapping up your shift?</h3>
+              <p style="font-size: 0.875rem; color: var(--text-light);">Add an optional shift note for your manager before you clock out.</p>
+              <div class="note-chips" role="group" aria-label="Quick shift notes">
+                <button type="button" class="note-chip" data-note="Closed up">Closed up</button>
+                <button type="button" class="note-chip" data-note="Restocked">Restocked</button>
+                <button type="button" class="note-chip" data-note="Covered shift">Covered shift</button>
+                <button type="button" class="note-chip" data-note="Missed break note">Missed break note</button>
+              </div>
+              <label for="emp-shift-note-input" style="display: block; font-size: 0.8125rem; font-weight: 700; margin-bottom: 6px; color: var(--navy);">Shift note (optional)</label>
+              <textarea id="emp-shift-note-input" class="portal-textarea" placeholder="Closed up register, restocked supplies, or leave a quick note..."></textarea>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;">
+                <button type="button" id="emp-confirm-clockout-btn" class="btn btn--coral btn--lg-touch" style="flex: 1;">Confirm clock out</button>
+                <button type="button" id="emp-cancel-clockout-btn" class="btn btn--outline-light btn--lg-touch">Back</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="stat-row" style="grid-template-columns: 1fr 1fr; margin-bottom: 0;">
+              <div class="stat-card">
+                <div class="stat-card__label">Today's Shift</div>
+                <div class="stat-card__val" id="emp-today-shift" style="font-size: 1.25rem;">9:00am–5:00pm</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-card__label">Hours this week</div>
+                <div class="stat-card__val" id="emp-week-hours" style="font-size: 1.25rem;">31h 40m</div>
+              </div>
+            </div>
+
+            <div class="portal-card">
+              <div class="portal-tabs" style="margin-bottom: 16px;">
+                <button type="button" class="portal-tab is-active" data-emp-tab="team">Team's Shifts Today</button>
+                <button type="button" class="portal-tab" data-emp-tab="schedule">My Weekly Schedule</button>
+              </div>
+              <div id="emp-tab-team"></div>
+              <div id="emp-tab-schedule" style="display: none;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       EMPLOYER LOGIN & DASHBOARD PORTAL
+       ======================================================================== -->
+  <div id="employer-portal" class="portal-overlay" role="dialog" aria-modal="true" aria-label="Employer login and dashboard">
+    <div class="portal-topbar">
+      <button type="button" class="wordmark wordmark--navy js-close-portals" aria-label="Back to Payfetti website">
+        Payfetti
+        <span class="wordmark__dots" aria-hidden="true">
+          <span class="wordmark__dot dot--coral"></span>
+          <span class="wordmark__dot dot--yellow"></span>
+          <span class="wordmark__dot dot--teal"></span>
+        </span>
+      </button>
+      <div class="portal-topbar__actions">
+        <button type="button" class="btn btn--outline-light btn--sm js-switch-to-employee">Switch to Employee Kiosk</button>
+        <button type="button" class="btn btn--yellow btn--sm js-close-portals">Back to website</button>
+      </div>
+    </div>
+
+    <div class="portal-body">
+      <!-- Pre-filled Demo Login -->
+      <div id="employer-login-view" style="max-width: 440px; margin: 40px auto;">
+        <div class="portal-card">
+          <span class="eyebrow eyebrow--navy">Employer Hub</span>
+          <h2>Sign in to Payfetti</h2>
+          <p style="margin-top: 8px; color: var(--text-light); font-size: 0.9375rem;">Demo credentials are pre-filled so you can explore right away.</p>
+          <form id="employer-login-form" style="margin-top: 24px; display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <label for="mgr-email" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 6px;">Work email</label>
+              <input id="mgr-email" type="email" class="portal-input" value="owner@mainstreetcafe.com" required>
+            </div>
+            <div>
+              <label for="mgr-password" style="display: block; font-weight: 600; font-size: 0.875rem; margin-bottom: 6px;">Password</label>
+              <input id="mgr-password" type="password" class="portal-input" value="demo-password" required>
+            </div>
+            <button type="submit" class="btn btn--yellow btn--full">Sign in to Employer Dashboard</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Employer Dashboard -->
+      <div id="employer-dash-view" style="display: none;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px;">
+          <div>
+            <h2>Main Street Dashboard</h2>
+            <p style="color: var(--text-light); font-size: 0.9375rem;">Live punches and shift notes sync automatically with the Employee Kiosk.</p>
+          </div>
+          <span class="chip chip--live" style="background-color: var(--soft-yellow);">Payroll &amp; Instant Pay: Coming next</span>
+        </div>
+
+        <div class="portal-tabs" role="tablist" aria-label="Employer dashboard tabs">
+          <button type="button" class="portal-tab is-active" data-mgr-tab="live">Live Today</button>
+          <button type="button" class="portal-tab" data-mgr-tab="schedule">Schedule Builder</button>
+          <button type="button" class="portal-tab" data-mgr-tab="requests">Availability &amp; Requests</button>
+          <button type="button" class="portal-tab" data-mgr-tab="timesheets">Approve Timesheets</button>
+          <button type="button" class="portal-tab" data-mgr-tab="team">Team &amp; PINs</button>
+        </div>
+
+        <div id="mgr-tab-live"></div>
+
+        <div id="mgr-tab-schedule" style="display: none;">
+          <div class="portal-card">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+              <div>
+                <h3>Schedule Builder</h3>
+                <p style="color: var(--text-light); font-size: 0.875rem;">Click any cell to cycle shifts: Off, 9 to 5, 4 to 11, or 10 to 6.</p>
+              </div>
+              <button type="button" id="publish-schedule-btn" class="btn btn--yellow btn--sm">Publish Schedule</button>
+            </div>
+            <div class="schedule-scroll">
+              <table class="schedule-table" id="mgr-schedule-table"></table>
+            </div>
+          </div>
+        </div>
+
+        <div id="mgr-tab-requests" style="display: none;"></div>
+        <div id="mgr-tab-timesheets" style="display: none;"></div>
+        <div id="mgr-tab-team" style="display: none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CLEAN, BUG-FREE VANILLA JAVASCRIPT
+       ======================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // ---------- Utility helpers ----------
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatDuration(ms) {
+        var totalSec = Math.max(0, Math.floor(ms / 1000));
+        var h = Math.floor(totalSec / 3600);
+        var m = Math.floor((totalSec % 3600) / 60);
+        var s = totalSec % 60;
+        return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function formatShortHM(ms) {
+        var totalMin = Math.max(0, Math.floor(ms / 60000));
+        var h = Math.floor(totalMin / 60);
+        var m = totalMin % 60;
+        return h + 'h ' + String(m).padStart(2, '0') + 'm';
+      }
+
+      // ---------- Toast ----------
+      var toastEl = $('portal-toast');
+      var toastTimer = null;
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      // ---------- Confetti Burst ----------
+      var burstContainer = $('burst-container');
+      var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var burstColors = ['#FF5A4E', '#FFC93C', '#2DD4BF'];
+
+      function fireConfetti(el) {
+        if (!el || !burstContainer || prefersReducedMotion) return;
+        var rect = el.getBoundingClientRect();
+        var originX = rect.left + rect.width / 2;
+        var originY = rect.top + rect.height / 2;
+        var count = 20;
+
+        for (var i = 0; i < count; i++) {
+          var piece = document.createElement('span');
+          piece.className = 'burst-piece' + (i % 2 === 0 ? ' burst-piece--dot' : '');
+          var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          var distance = 55 + Math.random() * 85;
+          var dx = Math.cos(angle) * distance;
+          var dy = Math.sin(angle) * distance - 24;
+          var rot = (Math.random() - 0.5) * 360;
+
+          piece.style.left = originX + 'px';
+          piece.style.top = originY + 'px';
+          piece.style.backgroundColor = burstColors[i % burstColors.length];
+          piece.style.setProperty('--dx', dx.toFixed(1) + 'px');
+          piece.style.setProperty('--dy', dy.toFixed(1) + 'px');
+          piece.style.setProperty('--rot', rot.toFixed(0) + 'deg');
+
+          burstContainer.appendChild(piece);
+          (function (node) {
+            setTimeout(function () {
+              if (node && node.parentNode) node.parentNode.removeChild(node);
+            }, 800);
+          })(piece);
+        }
+      }
+
+      // ---------- Shared App State ----------
+      var SHIFT_OPTIONS = ['Off', '9 to 5', '4 to 11', '10 to 6'];
+      var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      var RING_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.19
+      var SHIFT_GOAL_MS = 8 * 3600000;
+
+      var state = {
+        employees: [
+          {
+            id: 'maya', name: 'Maya R.', firstName: 'Maya', role: 'Shift Lead', initials: 'MR', color: '#FFE4E1',
+            pin: '1234', todayShift: '9:00am–5:00pm', status: 'in', clockStart: Date.now() - 3 * 3600000 - 42 * 60000,
+            breakStart: null, weekHours: '31h 40m', approved: false, availability: 'Available Mon–Sat mornings',
+            lastNote: '', lastShiftTotal: '',
+            schedule: ['9 to 5', '9 to 5', 'Off', '10 to 6', '9 to 5', '4 to 11', 'Off']
+          },
+          {
+            id: 'devon', name: 'Devon K.', firstName: 'Devon', role: 'Barista', initials: 'DK', color: '#FFF1C2',
+            pin: '2345', todayShift: '9:00am–5:00pm', status: 'break', clockStart: Date.now() - 2 * 3600000 - 15 * 60000,
+            breakStart: Date.now() - 12 * 60000, weekHours: '28h 10m', approved: false, availability: 'Prefers Tue–Sun afternoons',
+            lastNote: '', lastShiftTotal: '',
+            schedule: ['Off', '4 to 11', '4 to 11', '4 to 11', 'Off', '9 to 5', '10 to 6']
+          },
+          {
+            id: 'priya', name: 'Priya S.', firstName: 'Priya', role: 'Cashier', initials: 'PS', color: '#CCFBF1',
+            pin: '3456', todayShift: '12:00pm–8:00pm', status: 'off', clockStart: null,
+            breakStart: null, weekHours: '24h 00m', approved: true, availability: 'Flexible, off Sundays',
+            lastNote: 'Restocked front register', lastShiftTotal: '8h 00m',
+            schedule: ['10 to 6', '10 to 6', '9 to 5', 'Off', '10 to 6', '10 to 6', 'Off']
+          },
+          {
+            id: 'luis', name: 'Luis M.', firstName: 'Luis', role: 'Line Cook', initials: 'LM', color: '#EAEEF9',
+            pin: '4567', todayShift: '4:00pm–11:00pm', status: 'off', clockStart: null,
+            breakStart: null, weekHours: '36h 30m', approved: false, availability: 'Available evenings & weekends',
+            lastNote: '', lastShiftTotal: '',
+            schedule: ['4 to 11', 'Off', '10 to 6', '9 to 5', '4 to 11', 'Off', '9 to 5']
+          }
+        ],
+        requests: [
+          { id: 'r1', employee: 'Maya R.', type: 'Shift swap', detail: 'Swap Saturday 4 to 11 with Devon K.', status: 'pending' },
+          { id: 'r2', employee: 'Priya S.', type: 'Missed punch fix', detail: 'Monday clock-out at 6:04pm instead of 6:00pm', status: 'pending' }
+        ],
+        selectedEmpId: 'maya',
+        enteredPin: '',
+        activeEmpId: null,
+        showPins: false,
+        clockInCount: 0,
+        breakCount: 0,
+        lastBanner: null
+      };
+
+      function getEmployee(id) {
+        return state.employees.find(function (e) { return e.id === id; }) || null;
+      }
+
+      function statusBadgeHTML(status) {
+        if (status === 'in') {
+          return '<span class="status-chip status-chip--in">On Shift</span>';
+        }
+        if (status === 'break') {
+          return '<span class="status-chip status-chip--break">On Break</span>';
+        }
+        return '<span class="status-chip status-chip--off">Off Shift</span>';
+      }
+
+      // ---------- Mobile Navigation ----------
+      var menuToggle = $('menu-toggle');
+      var mobileMenu = $('mobile-menu');
+
+      function closeMobileMenu() {
+        if (mobileMenu) mobileMenu.classList.remove('is-open');
+        if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      if (menuToggle && mobileMenu) {
+        menuToggle.addEventListener('click', function () {
+          var isOpen = mobileMenu.classList.toggle('is-open');
+          menuToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', closeMobileMenu);
+        });
+      }
+
+      // ---------- Marketing Page Interactions ----------
+      var marketingClockOutBtn = $('clock-out-btn');
+      if (marketingClockOutBtn) {
+        marketingClockOutBtn.addEventListener('click', function () {
+          fireConfetti(marketingClockOutBtn);
+        });
+      }
+
+      var waitlistForm = $('waitlist-form');
+      var waitlistEmail = $('waitlist-email');
+      var waitlistMessage = $('waitlist-message');
+
+      if (waitlistForm && waitlistEmail && waitlistMessage) {
+        waitlistForm.addEventListener('submit', function (event) {
+          var action = waitlistForm.getAttribute('action') || '';
+          if (action.indexOf('YOUR_FORM_ID') !== -1) {
+            event.preventDefault();
+            var emailVal = waitlistEmail.value.trim();
+            waitlistMessage.textContent = 'Thanks! ' + (emailVal ? emailVal + ' is ' : 'You are ') + 'on the Payfetti waitlist.';
+            waitlistForm.reset();
+          }
+        });
+      }
+
+      // ---------- Portal Open / Close / Switch ----------
+      var employeePortal = $('employee-portal');
+      var employerPortal = $('employer-portal');
+
+      function openEmployeePortal() {
+        closeMobileMenu();
+        employerPortal.classList.remove('is-open');
+        employeePortal.classList.add('is-open');
+        document.body.classList.add('modal-open');
+        employeePortal.scrollTop = 0;
+
+        if (state.activeEmpId) {
+          $('emp-kiosk-login-view').style.display = 'none';
+          $('emp-active-view').style.display = 'block';
+          renderActiveEmployeeView();
+        } else {
+          $('emp-kiosk-login-view').style.display = 'grid';
+          $('emp-active-view').style.display = 'none';
+          state.enteredPin = '';
+          $('pin-error').textContent = '';
+          renderEmpRoster();
+          updatePinUI();
+        }
+      }
+
+      function openEmployerPortal() {
+        closeMobileMenu();
+        employeePortal.classList.remove('is-open');
+        employerPortal.classList.add('is-open');
+        document.body.classList.add('modal-open');
+        employerPortal.scrollTop = 0;
+        renderEmployerAll();
+      }
+
+      function closeAllPortals() {
+        employeePortal.classList.remove('is-open');
+        employerPortal.classList.remove('is-open');
+        document.body.classList.remove('modal-open');
+      }
+
+      document.querySelectorAll('.js-open-employee').forEach(function (btn) {
+        btn.addEventListener('click', openEmployeePortal);
+      });
+
+      document.querySelectorAll('.js-open-employer').forEach(function (btn) {
+        btn.addEventListener('click', openEmployerPortal);
+      });
+
+      document.querySelectorAll('.js-close-portals').forEach(function (btn) {
+        btn.addEventListener('click', closeAllPortals);
+      });
+
+      document.querySelectorAll('.js-switch-to-employer').forEach(function (btn) {
+        btn.addEventListener('click', openEmployerPortal);
+      });
+
+      document.querySelectorAll('.js-switch-to-employee').forEach(function (btn) {
+        btn.addEventListener('click', openEmployeePortal);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeAllPortals();
+        }
+      });
+
+      // ---------- Employee Kiosk: Roster & PIN ----------
+      function renderEmpRoster() {
+        var grid = $('emp-roster-grid');
+        if (!grid) return;
+
+        grid.innerHTML = state.employees.map(function (e) {
+          var selectedCls = e.id === state.selectedEmpId ? ' is-selected' : '';
+          return '<button type="button" class="roster-card' + selectedCls + '" data-emp-id="' + escapeHTML(e.id) + '">' +
+            '<div class="roster-card__top">' +
+              '<span class="avatar-circle" style="background-color:' + escapeHTML(e.color) + ';">' + escapeHTML(e.initials) + '</span>' +
+              statusBadgeHTML(e.status) +
+            '</div>' +
+            '<div class="roster-card__name">' + escapeHTML(e.name) + '</div>' +
+            '<div class="roster-card__role">' + escapeHTML(e.role) + '</div>' +
+            '<div class="roster-card__shift">' + escapeHTML(e.todayShift) + '</div>' +
+          '</button>';
+        }).join('');
+
+        grid.querySelectorAll('.roster-card').forEach(function (card) {
+          card.addEventListener('click', function () {
+            state.selectedEmpId = card.getAttribute('data-emp-id');
+            state.enteredPin = '';
+            $('pin-error').textContent = '';
+            renderEmpRoster();
+            updatePinUI();
+          });
+        });
+      }
+
+      function updatePinUI() {
+        var emp = getEmployee(state.selectedEmpId);
+        $('pin-selected-name').textContent = emp ? emp.name : 'Select a team member';
+        $('pin-selected-sub').textContent = emp ? (emp.role + ' — enter your 4-digit PIN') : 'Enter your 4-digit PIN';
+
+        document.querySelectorAll('.pin-dot').forEach(function (dot, idx) {
+          if (idx < state.enteredPin.length) {
+            dot.classList.add('is-filled');
+          } else {
+            dot.classList.remove('is-filled');
+          }
+        });
+      }
+
+      function checkPinAndUnlock() {
+        var emp = getEmployee(state.selectedEmpId);
+        if (!emp) return;
+
+        if (state.enteredPin === emp.pin) {
+          state.activeEmpId = emp.id;
+          state.enteredPin = '';
+          state.lastBanner = null;
+          $('pin-error').textContent = '';
+          $('emp-clockout-step').style.display = 'none';
+          $('emp-main-controls').style.display = 'flex';
+          $('emp-kiosk-login-view').style.display = 'none';
+          $('emp-active-view').style.display = 'block';
+          renderActiveEmployeeView();
+        } else {
+          $('pin-error').textContent = 'Incorrect PIN. Demo PIN for ' + emp.name + ' is ' + emp.pin + '.';
+          state.enteredPin = '';
+          setTimeout(updatePinUI, 250);
+        }
+      }
+
+      document.querySelectorAll('.numpad__btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-key');
+          var action = btn.getAttribute('data-action');
+          $('pin-error').textContent = '';
+
+          if (action === 'clear') {
+            state.enteredPin = '';
+            updatePinUI();
+            return;
+          }
+          if (action === 'back') {
+            state.enteredPin = state.enteredPin.slice(0, -1);
+            updatePinUI();
+            return;
+          }
+          if (key !== null && state.enteredPin.length < 4) {
+            state.enteredPin += key;
+            updatePinUI();
+            if (state.enteredPin.length === 4) {
+              setTimeout(checkPinAndUnlock, 120);
+            }
+          }
+        });
+      });
+
+      // ---------- Active Employee Time Clock ----------
+      function setBanner(type, text) {
+        state.lastBanner = text ? { type: type, text: text } : null;
+        var banner = $('emp-action-banner');
+        if (!banner) return;
+        if (!text) {
+          banner.style.display = 'none';
+          return;
+        }
+        banner.className = 'shift-banner shift-banner--' + type;
+        banner.textContent = text;
+        banner.style.display = 'block';
+      }
+
+      function updateRingUI(emp) {
+        var ring = $('emp-ring-progress');
+        var timerEl = $('emp-live-timer');
+        var subEl = $('emp-ring-sub');
+        var breakChip = $('emp-break-chip');
+        if (!ring || !timerEl || !subEl) return;
+
+        if (!emp || emp.status === 'off' || !emp.clockStart) {
+          ring.setAttribute('class', 'shift-ring-progress shift-ring-progress--off');
+          ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+          timerEl.textContent = '00:00:00';
+          subEl.textContent = emp && emp.lastShiftTotal ? ('Last shift: ' + emp.lastShiftTotal) : '0h 00m of 8h 00m';
+          if (breakChip) breakChip.style.display = 'none';
+          return;
+        }
+
+        var elapsed = Date.now() - emp.clockStart;
+        var ratio = Math.min(1, elapsed / SHIFT_GOAL_MS);
+        var offset = RING_CIRCUMFERENCE * (1 - ratio);
+        ring.style.strokeDashoffset = offset.toFixed(2);
+        timerEl.textContent = formatDuration(elapsed);
+        subEl.textContent = formatShortHM(elapsed) + ' of 8h 00m';
+
+        if (emp.status === 'break' && emp.breakStart) {
+          ring.setAttribute('class', 'shift-ring-progress shift-ring-progress--break');
+          if (breakChip) {
+            breakChip.style.display = 'inline-flex';
+            breakChip.textContent = 'Break: ' + formatDuration(Date.now() - emp.breakStart);
+          }
+        } else {
+          ring.setAttribute('class', 'shift-ring-progress');
+          if (breakChip) breakChip.style.display = 'none';
+        }
+      }
+
+      function renderActiveEmployeeView() {
+        var emp = getEmployee(state.activeEmpId);
+        if (!emp) return;
+
+        $('emp-greeting-role').textContent = emp.role + ' • Main Street';
+        $('emp-greeting').textContent = "Hey " + emp.firstName + ", let's get it!";
+        $('emp-today-shift').textContent = emp.todayShift;
+        $('emp-week-hours').textContent = emp.weekHours;
+        $('emp-live-sub').textContent = 'Scheduled ' + emp.todayShift + ' • Main Street';
+
+        var badge = $('emp-live-badge');
+        var badgeText = $('emp-live-badge-text');
+        var pulseDot = $('emp-pulse-dot');
+        var clockInBtn = $('emp-clock-in-btn');
+        var breakBtn = $('emp-break-toggle-btn');
+        var clockOutOpenBtn = $('emp-clock-out-open-btn');
+
+        if (emp.status === 'off') {
+          badge.className = 'status-chip status-chip--off';
+          badgeText.textContent = 'Off Shift';
+          pulseDot.className = 'pulse-dot pulse-dot--off';
+          clockInBtn.style.display = 'flex';
+          breakBtn.style.display = 'none';
+          clockOutOpenBtn.style.display = 'none';
+        } else if (emp.status === 'in') {
+          badge.className = 'status-chip status-chip--in';
+          badgeText.textContent = 'On Shift';
+          pulseDot.className = 'pulse-dot pulse-dot--in';
+          clockInBtn.style.display = 'none';
+          breakBtn.style.display = 'inline-flex';
+          breakBtn.className = 'btn btn--outline-light btn--full btn--lg-touch';
+          breakBtn.textContent = 'Start break';
+          clockOutOpenBtn.style.display = 'inline-flex';
+        } else {
+          badge.className = 'status-chip status-chip--break';
+          badgeText.textContent = 'On Break';
+          pulseDot.className = 'pulse-dot pulse-dot--break';
+          clockInBtn.style.display = 'none';
+          breakBtn.style.display = 'inline-flex';
+          breakBtn.className = 'btn btn--yellow btn--full btn--lg-touch';
+          breakBtn.textContent = 'End break';
+          clockOutOpenBtn.style.display = 'none';
+        }
+
+        updateRingUI(emp);
+
+        if (state.lastBanner) {
+          setBanner(state.lastBanner.type, state.lastBanner.text);
+        } else {
+          setBanner(null, '');
+        }
+
+        // Team shifts today tab
+        $('emp-tab-team').innerHTML = state.employees.map(function (e) {
+          return '<div class="list-row-card" style="padding:12px 14px; margin-bottom:8px;">' +
+            '<div><strong>' + escapeHTML(e.name) + '</strong><div style="font-size:0.8125rem;color:var(--text-light);">' + escapeHTML(e.todayShift) + '</div></div>' +
+            statusBadgeHTML(e.status) +
+          '</div>';
+        }).join('');
+
+        // My weekly schedule tab
+        $('emp-tab-schedule').innerHTML =
+          DAYS.map(function (d, idx) {
+            return '<div class="list-row-card" style="padding:10px 14px; margin-bottom:8px;">' +
+              '<strong>' + d + '</strong><span>' + escapeHTML(emp.schedule[idx]) + '</span></div>';
+          }).join('') +
+          '<button type="button" class="btn btn--yellow btn--full btn--sm" id="emp-request-swap-btn" style="margin-top:8px;">Request a Shift Swap</button>';
+
+        var swapBtn = $('emp-request-swap-btn');
+        if (swapBtn) {
+          swapBtn.addEventListener('click', function () {
+            state.requests.unshift({
+              id: 'r' + Date.now(),
+              employee: emp.name,
+              type: 'Shift swap',
+              detail: 'Requested coverage for upcoming shift',
+              status: 'pending'
+            });
+            showToast('Shift swap request sent to your manager!');
+          });
+        }
+      }
+
+      $('emp-lock-btn').addEventListener('click', function () {
+        state.activeEmpId = null;
+        state.lastBanner = null;
+        $('emp-clockout-step').style.display = 'none';
+        $('emp-main-controls').style.display = 'flex';
+        $('emp-active-view').style.display = 'none';
+        $('emp-kiosk-login-view').style.display = 'grid';
+        renderEmpRoster();
+        updatePinUI();
+      });
+
+      $('emp-clock-in-btn').addEventListener('click', function () {
+        var emp = getEmployee(state.activeEmpId);
+        if (!emp) return;
+        fireConfetti(this);
+        emp.status = 'in';
+        emp.clockStart = Date.now();
+        emp.breakStart = null;
+        var inMessages = [
+          'Ready to go! Have a great shift.',
+          "You're on the clock. Let's make it a good one!",
+          'All set, ' + emp.firstName + '. Wishing you a smooth shift today.'
+        ];
+        var msg = inMessages[state.clockInCount % inMessages.length];
+        state.clockInCount += 1;
+        setBanner('in', msg);
+        showToast(msg);
+        renderActiveEmployeeView();
+        renderEmployerAll();
+      });
+
+      $('emp-break-toggle-btn').addEventListener('click', function () {
+        var emp = getEmployee(state.activeEmpId);
+        if (!emp) return;
+        if (emp.status === 'in') {
+          emp.status = 'break';
+          emp.breakStart = Date.now();
+          var breakMessages = [
+            'Enjoy your break, you earned it!',
+            "Take a breather — we'll hold the clock."
+          ];
+          var bMsg = breakMessages[state.breakCount % breakMessages.length];
+          state.breakCount += 1;
+          setBanner('break', bMsg);
+          showToast(bMsg);
+        } else if (emp.status === 'break') {
+          emp.status = 'in';
+          emp.breakStart = null;
+          var backMsg = "Welcome back! Let's finish strong.";
+          setBanner('in', backMsg);
+          showToast(backMsg);
+        }
+        renderActiveEmployeeView();
+        renderEmployerAll();
+      });
+
+      $('emp-clock-out-open-btn').addEventListener('click', function () {
+        $('emp-main-controls').style.display = 'none';
+        $('emp-clockout-step').style.display = 'block';
+        $('emp-shift-note-input').value = '';
+        document.querySelectorAll('.note-chip').forEach(function (c) {
+          c.classList.remove('is-active');
+        });
+      });
+
+      document.querySelectorAll('.note-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var noteText = chip.getAttribute('data-note');
+          var input = $('emp-shift-note-input');
+          var isActive = chip.classList.toggle('is-active');
+          if (isActive) {
+            input.value = input.value.trim() ? (input.value.trim() + ', ' + noteText) : noteText;
+          }
+        });
+      });
+
+      $('emp-cancel-clockout-btn').addEventListener('click', function () {
+        $('emp-clockout-step').style.display = 'none';
+        $('emp-main-controls').style.display = 'flex';
+      });
+
+      $('emp-confirm-clockout-btn').addEventListener('click', function () {
+        var emp = getEmployee(state.activeEmpId);
+        if (!emp) return;
+        fireConfetti(this);
+        var elapsed = emp.clockStart ? (Date.now() - emp.clockStart) : 0;
+        var totalText = formatShortHM(elapsed);
+        var note = $('emp-shift-note-input').value.trim();
+
+        emp.status = 'off';
+        emp.clockStart = null;
+        emp.breakStart = null;
+        emp.lastShiftTotal = totalText;
+        emp.lastNote = note;
+
+        $('emp-clockout-step').style.display = 'none';
+        $('emp-main-controls').style.display = 'flex';
+
+        var wrapMsg = 'Great work today! Total: ' + totalText + (note ? ' — Note saved: "' + note + '"' : '.');
+        setBanner('out', wrapMsg);
+        showToast('Great work today, ' + emp.firstName + '!');
+        renderActiveEmployeeView();
+        renderEmployerAll();
+      });
+
+      document.querySelectorAll('[data-emp-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('[data-emp-tab]').forEach(function (t) {
+            t.classList.remove('is-active');
+          });
+          tab.classList.add('is-active');
+          var target = tab.getAttribute('data-emp-tab');
+          $('emp-tab-team').style.display = target === 'team' ? 'block' : 'none';
+          $('emp-tab-schedule').style.display = target === 'schedule' ? 'block' : 'none';
+        });
+      });
+
+      // Live timer tick (updates active kiosk ring & employer live elapsed times)
+      setInterval(function () {
+        if (state.activeEmpId && employeePortal.classList.contains('is-open')) {
+          var emp = getEmployee(state.activeEmpId);
+          if (emp) updateRingUI(emp);
+        }
+      }, 1000);
+
+      // ---------- Employer Login & Dashboard ----------
+      $('employer-login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        $('employer-login-view').style.display = 'none';
+        $('employer-dash-view').style.display = 'block';
+        renderEmployerAll();
+        showToast('Signed in to Main Street Dashboard');
+      });
+
+      document.querySelectorAll('[data-mgr-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('[data-mgr-tab]').forEach(function (t) {
+            t.classList.remove('is-active');
+          });
+          tab.classList.add('is-active');
+          var target = tab.getAttribute('data-mgr-tab');
+          ['live', 'schedule', 'requests', 'timesheets', 'team'].forEach(function (k) {
+            $('mgr-tab-' + k).style.display = k === target ? 'block' : 'none';
+          });
+          renderEmployerAll();
+        });
+      });
+
+      $('publish-schedule-btn').addEventListener('click', function () {
+        showToast('Schedule published and shared with your team!');
+      });
+
+      function renderEmployerAll() {
+        renderMgrLive();
+        renderMgrSchedule();
+        renderMgrRequests();
+        renderMgrTimesheets();
+        renderMgrTeam();
+      }
+
+      function renderMgrLive() {
+        var inCount = state.employees.filter(function (e) { return e.status === 'in'; }).length;
+        var brkCount = state.employees.filter(function (e) { return e.status === 'break'; }).length;
+        var pendingReq = state.requests.filter(function (r) { return r.status === 'pending'; }).length;
+
+        $('mgr-tab-live').innerHTML =
+          '<div class="stat-row">' +
+            '<div class="stat-card"><div class="stat-card__label">Clocked In Now</div><div class="stat-card__val">' + inCount + '</div></div>' +
+            '<div class="stat-card"><div class="stat-card__label">On Break</div><div class="stat-card__val">' + brkCount + '</div></div>' +
+            '<div class="stat-card"><div class="stat-card__label">Pending Requests</div><div class="stat-card__val">' + pendingReq + '</div></div>' +
+          '</div>' +
+          '<div class="portal-card"><h3 style="margin-bottom:14px;">Today\'s Live Status</h3>' +
+          state.employees.map(function (e) {
+            var elapsedText = (e.status !== 'off' && e.clockStart) ? (' &bull; ' + formatShortHM(Date.now() - e.clockStart) + ' elapsed') : '';
+            var noteHTML = e.lastNote
+              ? '<div class="note-pill-display">Shift note: ' + escapeHTML(e.lastNote) + '</div>'
+              : '';
+            return '<div class="list-row-card">' +
+              '<div style="display:flex;align-items:center;gap:12px;">' +
+                '<span class="avatar-circle" style="background-color:' + escapeHTML(e.color) + ';">' + escapeHTML(e.initials) + '</span>' +
+                '<div><strong>' + escapeHTML(e.name) + '</strong>' +
+                '<div style="font-size:0.8125rem;color:var(--text-light);">' + escapeHTML(e.role) + ' &bull; ' + escapeHTML(e.todayShift) + elapsedText + '</div>' +
+                noteHTML + '</div>' +
+              '</div>' +
+              statusBadgeHTML(e.status) +
+            '</div>';
+          }).join('') +
+          '</div>';
+      }
+
+      function renderMgrSchedule() {
+        var tbl = $('mgr-schedule-table');
+        if (!tbl) return;
+        var head = '<thead><tr><th>Team member</th>' + DAYS.map(function (d) { return '<th>' + d + '</th>'; }).join('') + '</tr></thead>';
+        var body = '<tbody>' + state.employees.map(function (e) {
+          return '<tr><td>' + escapeHTML(e.name) + '</td>' + e.schedule.map(function (s, idx) {
+            var cls = s === 'Off' ? 'shift--off' : (s === '9 to 5' ? 'shift--coral' : (s === '10 to 6' ? 'shift--yellow' : 'shift--teal'));
+            return '<td><button type="button" class="sched-cell-btn ' + cls + '" data-emp="' + escapeHTML(e.id) + '" data-day="' + idx + '">' + escapeHTML(s) + '</button></td>';
+          }).join('') + '</tr>';
+        }).join('') + '</tbody>';
+        tbl.innerHTML = head + body;
+
+        tbl.querySelectorAll('.sched-cell-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var emp = getEmployee(btn.getAttribute('data-emp'));
+            var d = Number(btn.getAttribute('data-day'));
+            var nextIdx = (SHIFT_OPTIONS.indexOf(emp.schedule[d]) + 1) % SHIFT_OPTIONS.length;
+            emp.schedule[d] = SHIFT_OPTIONS[nextIdx];
+            renderMgrSchedule();
+          });
+        });
+      }
+
+      function renderMgrRequests() {
+        var el = $('mgr-tab-requests');
+        el.innerHTML =
+          '<div class="portal-card" style="margin-bottom:20px;"><h3 style="margin-bottom:14px;">Requests</h3>' +
+          state.requests.map(function (r) {
+            var actions = r.status === 'pending'
+              ? '<div style="display:flex;gap:8px;"><button type="button" class="btn btn--yellow btn--sm js-req-act" data-id="' + escapeHTML(r.id) + '" data-act="approved">Approve</button>' +
+                '<button type="button" class="btn btn--outline-light btn--sm js-req-act" data-id="' + escapeHTML(r.id) + '" data-act="declined">Decline</button></div>'
+              : '<span class="status-chip ' + (r.status === 'approved' ? 'status-chip--in' : 'status-chip--off') + '">' + escapeHTML(r.status) + '</span>';
+            return '<div class="list-row-card"><div><strong>' + escapeHTML(r.employee) + ' &bull; ' + escapeHTML(r.type) + '</strong><div style="font-size:0.875rem;color:var(--text-light);">' + escapeHTML(r.detail) + '</div></div>' + actions + '</div>';
+          }).join('') +
+          '</div>' +
+          '<div class="portal-card"><h3 style="margin-bottom:14px;">Team Availability</h3>' +
+          state.employees.map(function (e) {
+            return '<div class="list-row-card"><strong>' + escapeHTML(e.name) + '</strong><span style="color:var(--text-light);font-size:0.9375rem;">' + escapeHTML(e.availability) + '</span></div>';
+          }).join('') +
+          '</div>';
+
+        el.querySelectorAll('.js-req-act').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            var act = btn.getAttribute('data-act');
+            var req = state.requests.find(function (x) { return x.id === id; });
+            if (req) req.status = act;
+            renderMgrRequests();
+            renderMgrLive();
+            showToast('Request ' + act + '.');
+          });
+        });
+      }
+
+      function renderMgrTimesheets() {
+        var el = $('mgr-tab-timesheets');
+        el.innerHTML =
+          '<div class="portal-card">' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">' +
+              '<h3>Approve Weekly Timesheets</h3>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+                '<button type="button" class="btn btn--outline-light btn--sm" id="mgr-export-qb">Send to QuickBooks</button>' +
+                '<button type="button" class="btn btn--yellow btn--sm" id="mgr-approve-all">Approve week</button>' +
+              '</div>' +
+            '</div>' +
+            state.employees.map(function (e) {
+              var right = e.approved
+                ? '<span class="status-chip status-chip--in">Approved</span>'
+                : '<button type="button" class="btn btn--yellow btn--sm js-approve-emp" data-id="' + escapeHTML(e.id) + '">Approve</button>';
+              var noteHTML = e.lastNote
+                ? '<div class="note-pill-display">Shift note: ' + escapeHTML(e.lastNote) + '</div>'
+                : '';
+              return '<div class="list-row-card"><div><strong>' + escapeHTML(e.name) + '</strong><div style="font-size:0.875rem;color:var(--text-light);">' + escapeHTML(e.weekHours) + ' this week</div>' + noteHTML + '</div>' + right + '</div>';
+            }).join('') +
+          '</div>';
+
+        el.querySelectorAll('.js-approve-emp').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var emp = getEmployee(btn.getAttribute('data-id'));
+            if (emp) emp.approved = true;
+            renderMgrTimesheets();
+            showToast('Approved timesheet for ' + emp.name);
+          });
+        });
+
+        var approveAllBtn = $('mgr-approve-all');
+        if (approveAllBtn) {
+          approveAllBtn.addEventListener('click', function () {
+            state.employees.forEach(function (e) { e.approved = true; });
+            renderMgrTimesheets();
+            showToast('All timesheets approved for the week!');
+          });
+        }
+
+        var qbBtn = $('mgr-export-qb');
+        if (qbBtn) {
+          qbBtn.addEventListener('click', function () {
+            showToast('Approved hours formatted and ready for QuickBooks!');
+          });
+        }
+      }
+
+      function renderMgrTeam() {
+        var el = $('mgr-tab-team');
+        el.innerHTML =
+          '<div class="portal-card">' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">' +
+              '<h3>Team &amp; 4-Digit PINs</h3>' +
+              '<button type="button" class="btn btn--outline-light btn--sm" id="mgr-toggle-pins">' + (state.showPins ? 'Hide PINs' : 'Reveal PINs') + '</button>' +
+            '</div>' +
+            state.employees.map(function (e) {
+              return '<div class="list-row-card">' +
+                '<div><strong>' + escapeHTML(e.name) + '</strong><div style="font-size:0.8125rem;color:var(--text-light);">' + escapeHTML(e.role) + '</div></div>' +
+                '<span style="font-family:var(--font-display);font-weight:700;letter-spacing:0.15em;">' + (state.showPins ? escapeHTML(e.pin) : '••••') + '</span>' +
+              '</div>';
+            }).join('') +
+            '<form id="mgr-add-emp-form" class="emp-form-row">' +
+              '<input type="text" id="new-emp-name" class="portal-input" placeholder="Full name (e.g., Jordan T.)" required>' +
+              '<input type="text" id="new-emp-role" class="portal-input" placeholder="Role (e.g., Server)" required>' +
+              '<button type="submit" class="btn btn--yellow">Add employee</button>' +
+            '</form>' +
+          '</div>';
+
+        var togglePinsBtn = $('mgr-toggle-pins');
+        if (togglePinsBtn) {
+          togglePinsBtn.addEventListener('click', function () {
+            state.showPins = !state.showPins;
+            renderMgrTeam();
+          });
+        }
+
+        var addForm = $('mgr-add-emp-form');
+        if (addForm) {
+          addForm.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var name = $('new-emp-name').value.trim();
+            var role = $('new-emp-role').value.trim();
+            if (!name || !role) return;
+            var parts = name.split(/\s+/);
+            var initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+            var pin = String(Math.floor(1000 + Math.random() * 9000));
+            state.employees.push({
+              id: 'emp_' + Date.now(),
+              name: name,
+              firstName: parts[0],
+              role: role,
+              initials: initials,
+              color: '#FFF1C2',
+              pin: pin,
+              todayShift: '9:00am–5:00pm',
+              status: 'off',
+              clockStart: null,
+              breakStart: null,
+              weekHours: '0h 00m',
+              approved: false,
+              availability: 'New team member',
+              lastNote: '',
+              lastShiftTotal: '',
+              schedule: ['9 to 5', '9 to 5', 'Off', 'Off', '9 to 5', 'Off', 'Off']
+            });
+            showToast('Added ' + name + ' with PIN ' + pin);
+            renderEmployerAll();
+            renderEmpRoster();
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>
